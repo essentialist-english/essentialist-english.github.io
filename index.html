@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Miniverse</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Miniverse">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+  body{padding-top:env(safe-area-inset-top);box-sizing:border-box}
+  iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<!-- ▼▼ 여기 한 줄만 바꾸면 돼요: 앱스스크립트 배포 주소(…/exec) ▼▼ -->
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbwq5eZ0uc6xGJ7uUgXNzNNZ6ZXwZbO8P30Rxwr1S0JdGDIGiIKrWoLVWWgbBRAl3EJs/exec" allow="clipboard-write"></iframe>
+<script>
+  // 로그인 유지: 앱이 보내 준 로그인 정보를 이 주소의 저장소에 보관해요. 
+  var KEY = 'mv-keep';
+  window.addEventListener('message', function (ev) {
+    var o = ev.origin;
+    if (o !== 'null' && !/\.googleusercontent\.com$/.test(o) && !/^https:\/\/script\.google\.com$/.test(o)) return;
+    var d = ev.data || {};
+    try {
+      if (d.wg === 'save' && d.data) localStorage.setItem(KEY, JSON.stringify(d.data));
+      else if (d.wg === 'clear') localStorage.removeItem(KEY);
+      else if (d.wg === 'ask') {
+        var v = null; try { v = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+        ev.source.postMessage({ wg: 'keep', data: v }, o === 'null' ? '*' : o);
+      }
+    } catch (e) {}
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
